@@ -1,0 +1,46 @@
+# Template file for 'droidloom-gapps'
+# Proprietary Google APKs: must NOT be redistributed in public binary mirrors.
+pkgname=droidloom-gapps
+version=4.9.20260513
+revision=1
+archs="x86_64 aarch64"
+restricted=yes
+hostmakedepends="tar zstd"
+depends="droidloom-runtime droidloom-image"
+nostrip=yes
+noverifyrdeps=yes
+create_wrksrc=yes
+short_desc="Optional Google apps (Play Store / GMS) add-on for Droidloom"
+maintainer="Void Linux CN <voidlinuxcn@users.noreply.github.com>"
+license="custom:Proprietary"
+homepage="https://github.com/denialwm/droidloom"
+changelog="https://github.com/denialwm/droidloom/releases"
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64)
+		_gapps_file="droidloom-gapps-4.9.20260513-65-x86_64.pkg.tar.zst"
+		_gapps_checksum=572a254f3612720e8029edf804fc5b8296c873bdcce4a226b19d7e4a0418d8df
+		;;
+	aarch64)
+		_gapps_file="droidloom-gapps-4.9.20260513-49-aarch64.pkg.tar.zst"
+		_gapps_checksum=6c696d176776df9f0e726da087d27869e52c6748d437dcfc26452a91eaf0d688
+		;;
+	*)
+		broken="Unsupported architecture: $XBPS_TARGET_MACHINE"
+		;;
+esac
+
+distfiles="https://github.com/denialwm/droidloom/releases/download/packages/${_gapps_file}"
+checksum="${_gapps_checksum}"
+skip_extraction="${_gapps_file}"
+
+do_extract() {
+	tar --zstd -xf "${XBPS_SRCDISTDIR}/${pkgname}-${version}/${_gapps_file}" \
+		-C "${wrksrc}" --exclude='.PKGINFO' --exclude='.BUILDINFO' --exclude='.MTREE'
+}
+
+do_install() {
+	if [ -d "${wrksrc}/usr" ]; then
+		vcopy "${wrksrc}/usr" /
+	fi
+}
